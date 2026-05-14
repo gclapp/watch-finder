@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+
+{% block title %}Results - Watch Finder{% endblock %}
+
+{% block extra_css %}
+<style>
+    .results-header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+    
+    .search-summary {
+        background: rgba(212, 175, 55, 0.1);
+        border: 1px solid rgba(212, 175, 55, 0.3);
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 30px;
+    }
+    
+    .search-summary h3 {
+        color: #d4af37;
+        margin-bottom: 15px;
+    }
+    
+    .search-params {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 15px;
+    }
+    
+    .param {
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .param .label {
+        color: #888;
+        font-size: 0.85rem;
+        margin-bottom: 5px;
+    }
+    
+    .param .value {
+        color: #e4e4e4;
+        font-weight: 500;
+    }
+    
+    .results-count {
+        text-align: center;
+        padding: 40px;
+        color: #888;
+    }
+    
+    .results-count .number {
+        font-size: 3rem;
+        color: #d4af37;
+        font-weight: 700;
+        display: block;
+    }
+    
+    .placeholder-notice {
+        background: rgba(231, 76, 60, 0.1);
+        border: 1px solid rgba(231, 76, 60, 0.3);
+        border-radius: 12px;
+        padding: 30px;
+        text-align: center;
+        margin-top: 20px;
+    }
+    
+    .placeholder-notice h3 {
+        color: #e74c3c;
+        margin-bottom: 15px;
+    }
+    
+    .placeholder-notice p {
+        color: #888;
+        line-height: 1.6;
+    }
+    
+    .action-buttons {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        margin-top: 30px;
+        flex-wrap: wrap;
+    }
+    
+    .coming-soon {
+        background: rgba(46, 204, 113, 0.1);
+        border: 1px solid rgba(46, 204, 113, 0.3);
+        border-radius: 12px;
+        padding: 20px;
+        margin-top: 30px;
+    }
+    
+    .coming-soon h4 {
+        color: #2ecc71;
+        margin-bottom: 10px;
+    }
+    
+    .coming-soon ul {
+        list-style: none;
+        padding: 0;
+    }
+    
+    .coming-soon li {
+        padding: 8px 0;
+        color: #888;
+        padding-left: 25px;
+        position: relative;
+    }
+    
+    .coming-soon li::before {
+        content: "✓";
+        position: absolute;
+        left: 0;
+        color: #2ecc71;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="results-header">
+    <h2>🔍 Search Results</h2>
+</div>
+
+<div class="search-summary">
+    <h3>Search Parameters</h3>
+    <div class="search-params">
+        <div class="param">
+            <span class="label">Source</span>
+            <span class="value">{{ search_params.source|title }}</span>
+        </div>
+        <div class="param">
+            <span class="label">Model</span>
+            <span class="value">{{ search_params.model }}</span>
+        </div>
+        <div class="param">
+            <span class="label">Year</span>
+            <span class="value">{{ search_params.year }}</span>
+        </div>
+        {% if search_params.case_material %}
+        <div class="param">
+            <span class="label">Case</span>
+            <span class="value">{{ search_params.case_material|title }}</span>
+        </div>
+        {% endif %}
+        {% if search_params.dial_color %}
+        <div class="param">
+            <span class="label">Dial</span>
+            <span class="value">{{ search_params.dial_color|title }}</span>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="results-count">
+    <span class="number">{{ count }}</span>
+    <span>watches found</span>
+</div>
+
+<div class="placeholder-notice">
+    <h3>⚠️ Scrapers Not Yet Connected</h3>
+    <p>
+        This is a placeholder results page. The actual watch scraping functionality 
+        from Bob's Watches, Chrono24, eBay, and Bezel will be integrated in a future update.
+    </p>
+    <p style="margin-top: 15px;">
+        For now, you can use this interface to prepare searches and see how the results 
+        will be displayed once the scrapers are connected.
+    </p>
+</div>
+
+<div class="coming-soon">
+    <h4>🚧 Coming Soon</h4>
+    <ul>
+        <li>Live scraping from Bob's Watches</li>
+        <li>Chrono24 marketplace integration</li>
+        <li>eBay auction monitoring</li>
+        <li>Bezel platform search</li>
+        <li>Email alerts for new listings</li>
+        <li>Price history tracking</li>
+    </ul>
+</div>
+
+<div class="action-buttons">
+    <a href="{{ app_root }}/watch" class="btn">🔍 New Search</a>
+    <a href="{{ app_root }}/" class="btn btn-secondary">← Back to Home</a>
+</div>
+{% endblock %}

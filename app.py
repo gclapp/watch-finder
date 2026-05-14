@@ -13,6 +13,18 @@ from datetime import datetime
 app = Flask(__name__)
 app.secret_key = os.environ.get('SECRET_KEY', os.urandom(24))
 
+# Get application root from environment (for reverse proxy subpath support)
+APP_ROOT = os.environ.get('APP_ROOT', '')
+
+# Template global for URL prefix
+@app.context_processor
+def inject_globals():
+    return {'app_root': APP_ROOT}
+
+def app_url(endpoint, **values):
+    """Generate URL with APP_ROOT prefix for redirects"""
+    return APP_ROOT + url_for(endpoint, **values)
+
 # Version info
 VERSION = "1.0.0"
 
@@ -36,8 +48,8 @@ WATCH_PREFERENCES = {
 
 @app.route('/')
 def index():
-    """Home page - redirect to search"""
-    return redirect(url_for('watch_search'))
+    """Home page - redirect to search form"""
+    return redirect(app_url('watch_index'))
 
 @app.route('/watch')
 def watch_index():
@@ -58,7 +70,7 @@ def watch_search():
     
     if not source:
         flash('Please select a source', 'error')
-        return redirect(url_for('watch_index'))
+        return redirect(app_url('watch_index'))
     
     # Store search params in session
     session['watch_search_params'] = {
@@ -71,7 +83,7 @@ def watch_search():
     }
     
     flash(f'Searching {source} for {year} {model}...', 'info')
-    return redirect(url_for('watch_results'))
+    return redirect(app_url('watch_results'))
 
 @app.route('/watch/results')
 def watch_results():
@@ -133,4 +145,4 @@ def health():
     })
 
 if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=5000, debug=True)
+    app.run(host='0.0.0.0', port=5001, debug=True)

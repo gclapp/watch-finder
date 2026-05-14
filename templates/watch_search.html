@@ -1,0 +1,234 @@
+{% extends "base.html" %}
+
+{% block title %}Search - Watch Finder{% endblock %}
+
+{% block extra_css %}
+<style>
+    .search-form {
+        max-width: 600px;
+        margin: 0 auto;
+    }
+    
+    .form-group {
+        margin-bottom: 25px;
+    }
+    
+    label {
+        display: block;
+        margin-bottom: 8px;
+        color: #d4af37;
+        font-weight: 500;
+        font-size: 0.95rem;
+    }
+    
+    select, input[type="text"], input[type="number"] {
+        width: 100%;
+        padding: 12px 15px;
+        border: 2px solid rgba(212, 175, 55, 0.3);
+        border-radius: 8px;
+        background: rgba(0, 0, 0, 0.3);
+        color: #e4e4e4;
+        font-size: 1rem;
+        transition: border-color 0.3s ease;
+    }
+    
+    select:focus, input:focus {
+        outline: none;
+        border-color: #d4af37;
+    }
+    
+    .preferences-box {
+        background: rgba(212, 175, 55, 0.1);
+        border: 1px solid rgba(212, 175, 55, 0.3);
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 30px;
+    }
+    
+    .preferences-box h3 {
+        color: #d4af37;
+        margin-bottom: 15px;
+        font-size: 1.2rem;
+    }
+    
+    .pref-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+    }
+    
+    .pref-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .pref-item .label {
+        color: #888;
+        font-size: 0.9rem;
+    }
+    
+    .pref-item .value {
+        color: #e4e4e4;
+        font-weight: 500;
+    }
+    
+    .sources-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 15px;
+        margin-top: 10px;
+    }
+    
+    .source-option {
+        position: relative;
+    }
+    
+    .source-option input[type="radio"] {
+        position: absolute;
+        opacity: 0;
+    }
+    
+    .source-option label {
+        display: block;
+        padding: 20px;
+        background: rgba(0, 0, 0, 0.3);
+        border: 2px solid rgba(212, 175, 55, 0.3);
+        border-radius: 12px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .source-option input[type="radio"]:checked + label {
+        border-color: #d4af37;
+        background: rgba(212, 175, 55, 0.1);
+    }
+    
+    .source-option label:hover {
+        border-color: #d4af37;
+    }
+    
+    .source-name {
+        font-weight: 600;
+        color: #d4af37;
+        display: block;
+        margin-bottom: 5px;
+    }
+    
+    .source-url {
+        font-size: 0.8rem;
+        color: #666;
+    }
+    
+    .submit-btn {
+        width: 100%;
+        padding: 15px;
+        font-size: 1.1rem;
+        margin-top: 20px;
+    }
+    
+    .info-note {
+        background: rgba(52, 152, 219, 0.1);
+        border-left: 4px solid #3498db;
+        padding: 15px;
+        margin-bottom: 20px;
+        border-radius: 0 8px 8px 0;
+    }
+    
+    .info-note p {
+        color: #888;
+        font-size: 0.9rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="info-note">
+    <p>🔍 Searching for {{ preferences.year }} {{ preferences.model }} watches 
+    with {{ preferences.case_materials|join(' or ') }} cases, 
+    {{ preferences.min_size_mm }}mm or larger.</p>
+</div>
+
+<div class="preferences-box">
+    <h3>🎯 Geoff's Watch Preferences</h3>
+    <div class="pref-grid">
+        <div class="pref-item">
+            <span class="label">Year:</span>
+            <span class="value">{{ preferences.year }}</span>
+        </div>
+        <div class="pref-item">
+            <span class="label">Model:</span>
+            <span class="value">{{ preferences.model }}</span>
+        </div>
+        <div class="pref-item">
+            <span class="label">Case:</span>
+            <span class="value">{{ preferences.case_materials|join(', ') }}</span>
+        </div>
+        <div class="pref-item">
+            <span class="label">Min Size:</span>
+            <span class="value">{{ preferences.min_size_mm }}mm</span>
+        </div>
+        <div class="pref-item">
+            <span class="label">Sigma Dial:</span>
+            <span class="value">{{ 'Preferred' if preferences.sigma_dial_preferred else 'Not required' }}</span>
+        </div>
+    </div>
+</div>
+
+<form class="search-form" method="POST" action="{{ app_root }}/watch/search">
+    <div class="form-group">
+        <label>Select Source</label>
+        <div class="sources-grid">
+            {% for source in sources %}
+            <div class="source-option">
+                <input type="radio" name="source" id="source_{{ source.id }}" value="{{ source.id }}" required>
+                <label for="source_{{ source.id }}">
+                    <span class="source-name">{{ source.name }}</span>
+                    <span class="source-url">{{ source.url|replace('https://', '')|replace('www.', '') }}</span>
+                </label>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    
+    <div class="form-group">
+        <label for="model">Model</label>
+        <input type="text" id="model" name="model" value="{{ preferences.model }}" required>
+    </div>
+    
+    <div class="form-group">
+        <label for="year">Year</label>
+        <input type="number" id="year" name="year" value="{{ preferences.year }}" min="1900" max="2024" required>
+    </div>
+    
+    <div class="form-group">
+        <label for="case_material">Case Material (Optional)</label>
+        <select id="case_material" name="case_material">
+            <option value="">Any</option>
+            <option value="gold">Gold</option>
+            <option value="two-tone">Two-Tone</option>
+            <option value="steel">Steel</option>
+        </select>
+    </div>
+    
+    <div class="form-group">
+        <label for="dial_color">Dial Color (Optional)</label>
+        <select id="dial_color" name="dial_color">
+            <option value="">Any</option>
+            <option value="blue">Blue ⭐</option>
+            <option value="black">Black ⭐</option>
+            <option value="champagne">Champagne</option>
+            <option value="linen">Linen</option>
+            <option value="silver">Silver</option>
+            <option value="white">White</option>
+        </select>
+    </div>
+    
+    <button type="submit" class="btn submit-btn">🔍 Search Watches</button>
+</form>
+
+<div style="text-align: center; margin-top: 30px;">
+    <a href="{{ app_root }}/preferences" class="btn btn-secondary">View Full Preferences</a>
+</div>
+{% endblock %}
