@@ -38,6 +38,57 @@
             margin-bottom: 20px;
             border-radius: 50%;
             border: 3px solid #d4af37;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+        
+        .logo:hover {
+            transform: scale(1.05);
+        }
+        
+        /* Fullscreen logo overlay */
+        .logo-fullscreen {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+        
+        .logo-fullscreen.active {
+            display: flex;
+        }
+        
+        .logo-fullscreen img {
+            width: 80%;
+            max-width: 600px;
+            height: auto;
+            border-radius: 20px;
+            border: 5px solid #d4af37;
+        }
+        
+        .logo-fullscreen .back-btn {
+            margin-top: 30px;
+            padding: 15px 40px;
+            background: #d4af37;
+            color: #1a1a2e;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .logo-fullscreen .back-btn:hover {
+            background: #e5c048;
+            transform: translateY(-2px);
         }
         
         h1 {
@@ -148,9 +199,15 @@
     {% block extra_css %}{% endblock %}
 </head>
 <body>
+    <!-- Fullscreen Logo Overlay -->
+    <div id="logoFullscreen" class="logo-fullscreen">
+        <img src="{{ app_root }}{{ url_for('static', filename='logo.png') }}" alt="Watch Finder Logo">
+        <button class="back-btn" onclick="closeLogoFullscreen()">← Back</button>
+    </div>
+
     <div class="container">
         <header>
-            <img src="{{ app_root }}{{ url_for('static', filename='logo.png') }}" alt="Watch Finder Logo" class="logo">
+            <img src="{{ app_root }}{{ url_for('static', filename='logo.png') }}" alt="Watch Finder Logo" class="logo" onclick="openLogoFullscreen()">
             <h1>🏛️ Watch Finder</h1>
             <p class="subtitle">Hunting for Geoff's 1973 Rolex Datejust</p>
             <p class="version">Version {{ version }}</p>
@@ -175,6 +232,31 @@
         </footer>
     </div>
     
+    <script>
+        function openLogoFullscreen() {
+            document.getElementById('logoFullscreen').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+        
+        function closeLogoFullscreen() {
+            document.getElementById('logoFullscreen').classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+        
+        // Close on Escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeLogoFullscreen();
+            }
+        });
+        
+        // Close on clicking outside the image
+        document.getElementById('logoFullscreen').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeLogoFullscreen();
+            }
+        });
+    </script>
     {% block extra_js %}{% endblock %}
 </body>
 </html>
